@@ -20,9 +20,14 @@
             </div>
         </div>
         <div class="row">
-            <nav class="col-12 col-lg-2 text-center pt-3 mb-4">
-                <div class="sticky-lg-top" style="top: 20px; z-index: 1;">
-                    <ul class="list-unstyled d-flex flex-column gap-3">
+            <nav class="col-12 col-lg-2 text-center pt-3 mb-4" aria-label="Navegación principal">
+                <button class="mobile-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="sticky-lg-top mobile-nav-panel" style="top: 20px; z-index: 1;">
+                    <ul id="mobileMenu" class="list-unstyled d-flex flex-column gap-3">
                         <li>
                             <a class="btn btn-primary" href="#inspiracion" role="button">Inspiración</a>
                         </li>
@@ -51,14 +56,17 @@
                 </div>
             </nav>
             <section class="col-12 col-lg-8 px-4 px-lg-0">
-                <img src="inspiracion.png" alt="Inspiración" id="inspiracion" class="doc-image mb-4">
+                <img src="inspiracion.png" alt="Inspiración" id="inspiracion" class="doc-image mb-4" loading="lazy">
                 <iframe src="FORMULARIO_DE_DISEÑO_DE_PERSONAJE_DANIEL_BELLO.pdf" frameborder="0" width="100%" id="formulario" class="doc-iframe mb-4"></iframe>
-                <img src="concepto_grafico_Mesa de trabajo 1-01.png" alt="Concepto gráfico" id="concepto_grafico" class="doc-image mb-4">
-                <iframe src="historia_del_personaje.pdf" frameborder="0" width="100%" id="historia_del_personaje" class="doc-iframe mb-4"></iframe>
-                <img src="moodboard.png" alt="Moodboard" id="moodboard" class="doc-image mb-4">
-                <iframe src="bocetos.png" frameborder="0" width="100%" id="bocetos" class="doc-iframe mb-4"></iframe>
-                <img src="vista_360.png" alt="Vista 360 del personaje" id="vista_360" class="doc-image mb-4">
-                <iframe src="reel.mp4" frameborder="0" width="100%" id="reel_personaje" class="doc-iframe mb-4"></iframe>
+                <img src="concepto_grafico.png" alt="Concepto gráfico" id="concepto_grafico" class="doc-image mb-4" loading="lazy">
+                <img src="historia_del_personaje.png" alt="Historia del personaje" id="historia_del_personaje" class="doc-image mb-4" loading="lazy">
+                <img src="moodboard.png" alt="Moodboard" id="moodboard" class="doc-image mb-4" loading="lazy">
+                <img src="bocetos.png" alt="Bocetos" id="bocetos" class="doc-image mb-4" loading="lazy">
+                <img src="vista_360.png" alt="Vista 360 del personaje" id="vista_360" class="doc-image mb-4" loading="lazy">
+                <video controls preload="none" playsinline width="100%" id="reel_personaje" class="doc-iframe mb-4">
+                    <source src="Concepto_grafico.mp4" type="video/mp4">
+                    Tu navegador no soporta la reproducción de video.
+                </video>
             </section>
             <aside class="col-12 col-lg-2 text-center pt-3 mt-4 mt-lg-0">
                 <div class="sticky-lg-top" style="top: 20px; z-index: 1;">
@@ -97,9 +105,74 @@
             </footer>
         </div>
     </div>
+    <div id="imageModal" class="image-modal" aria-hidden="true">
+        <button class="image-modal-close" type="button" aria-label="Cerrar imagen">×</button>
+        <img id="imageModalImg" src="" alt="">
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('imageModalImg');
+            const closeButton = modal.querySelector('.image-modal-close');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            if (menuToggle && mobileMenu) {
+                menuToggle.addEventListener('click', () => {
+                    const isOpen = menuToggle.classList.toggle('is-open');
+                    mobileMenu.classList.toggle('is-open', isOpen);
+                    menuToggle.setAttribute('aria-expanded', String(isOpen));
+                });
+
+                mobileMenu.querySelectorAll('a').forEach((link) => {
+                    link.addEventListener('click', () => {
+                        menuToggle.classList.remove('is-open');
+                        mobileMenu.classList.remove('is-open');
+                        menuToggle.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            };
+
+            const openModal = (img) => {
+                if (window.innerWidth > 991.98) {
+                    return;
+                }
+
+                modalImg.src = img.src;
+                modalImg.alt = img.alt || '';
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            };
+
+            document.querySelectorAll('img.doc-image').forEach((img) => {
+                img.addEventListener('click', () => openModal(img));
+            });
+
+            closeButton.addEventListener('click', closeModal);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
